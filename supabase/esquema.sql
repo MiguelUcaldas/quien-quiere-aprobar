@@ -713,6 +713,9 @@ begin
                   '3', count(*) filter (where nivel = 3)) from preguntas)),
     'historial', (select coalesce(jsonb_agg(x order by x.id desc), '[]'::jsonb) from
                    (select id, momento, tipo, detalle from historial order by id desc limit 20) x),
+    'copias', (select coalesce(jsonb_agg(c order by c.id desc), '[]'::jsonb) from
+                (select id, guardado_en, motivo, datos -> 'equipos' as equipos
+                   from resultados_guardados order by id desc limit 10) c),
     'hora', clock_timestamp());
 end $$;
 
@@ -1074,15 +1077,16 @@ begin
      set estado = 'sin_iniciar', nivel_actual = 1, duelo_actual = null,
          ganador = null, empate_entre = null
    where id = 1;
-  delete from votos_publico;
-  delete from usos_comodin;
-  delete from respuestas;
-  delete from duelos;
-  delete from historial;
+  delete from votos_publico where true;
+  delete from usos_comodin where true;
+  delete from respuestas where true;
+  delete from duelos where true;
+  delete from historial where true;
   update equipos
      set vidas = 3, nota = 1.0, aciertos = 0,
-         usado_5050 = false, usado_publico = false, usado_llamada = false;
-  update preguntas set usada_en = null;
+         usado_5050 = false, usado_publico = false, usado_llamada = false
+   where true;
+  update preguntas set usada_en = null where usada_en is not null;
   perform registrar('nueva_partida', '{}'::jsonb);
   perform subir_version();
   return jsonb_build_object('ok', true);
@@ -1134,49 +1138,49 @@ begin
 
     v_id := trim(coalesce(v_item ->> 'id', ''));
     if v_id = '' then
-      v_errores_item := v_errores_item || 'Falta el id.';
+      v_errores_item := array_append(v_errores_item, 'Falta el id.'::text);
     elsif v_id = any (v_vistos) then
-      v_errores_item := v_errores_item || 'El id está repetido en el archivo.';
+      v_errores_item := array_append(v_errores_item, 'El id está repetido en el archivo.'::text);
     end if;
 
     if jsonb_typeof(v_item -> 'nivel') = 'number' and (v_item ->> 'nivel') in ('1', '2', '3') then
       v_nivel := (v_item ->> 'nivel')::int;
     else
-      v_errores_item := v_errores_item || 'El nivel debe ser 1, 2 o 3.';
+      v_errores_item := array_append(v_errores_item, 'El nivel debe ser 1, 2 o 3.'::text);
     end if;
 
     v_area := lower(translate(trim(coalesce(v_item ->> 'area', '')), 'ÁÉÍÓÚáéíóú', 'AEIOUaeiou'));
     select a into v_area_canonica from unnest(v_areas) as a
      where lower(translate(a, 'ÁÉÍÓÚáéíóú', 'AEIOUaeiou')) = v_area;
     if v_area_canonica is null then
-      v_errores_item := v_errores_item || ('El área debe ser una de: ' || array_to_string(v_areas, ', ') || '.');
+      v_errores_item := array_append(v_errores_item, ('El área debe ser una de: ' || array_to_string(v_areas, ', ') || '.')::text);
     end if;
 
     if trim(coalesce(v_item ->> 'enunciado', '')) = '' then
-      v_errores_item := v_errores_item || 'Falta el enunciado.';
+      v_errores_item := array_append(v_errores_item, 'Falta el enunciado.'::text);
     end if;
 
     if jsonb_typeof(v_item -> 'opciones') = 'object' then
       select array_agg(k order by k) into v_claves from jsonb_object_keys(v_item -> 'opciones') as k;
       if v_claves is distinct from array['A', 'B', 'C', 'D'] then
-        v_errores_item := v_errores_item || 'Las opciones deben ser exactamente A, B, C y D.';
+        v_errores_item := array_append(v_errores_item, 'Las opciones deben ser exactamente A, B, C y D.'::text);
       elsif exists (select 1 from jsonb_each(v_item -> 'opciones') o
                      where jsonb_typeof(o.value) <> 'string' or trim(o.value #>> '{}') = '') then
-        v_errores_item := v_errores_item || 'Ninguna opción puede estar vacía.';
+        v_errores_item := array_append(v_errores_item, 'Ninguna opción puede estar vacía.'::text);
       end if;
     else
-      v_errores_item := v_errores_item || 'Faltan las opciones A, B, C y D.';
+      v_errores_item := array_append(v_errores_item, 'Faltan las opciones A, B, C y D.'::text);
     end if;
 
     v_correcta := upper(trim(coalesce(v_item ->> 'correcta', '')));
     if v_correcta not in ('A', 'B', 'C', 'D') then
-      v_errores_item := v_errores_item || 'La respuesta correcta debe ser A, B, C o D.';
+      v_errores_item := array_append(v_errores_item, 'La respuesta correcta debe ser A, B, C o D.'::text);
     end if;
 
     if trim(coalesce(v_item ->> 'explicacion', '')) = '' then
-      v_errores_item := v_errores_item || 'Falta la explicación.';
+      v_errores_item := array_append(v_errores_item, 'Falta la explicación.'::text);
     elsif char_length(trim(v_item ->> 'explicacion')) > 250 then
-      v_errores_item := v_errores_item || 'La explicación es muy larga (máximo unos 200 caracteres).';
+      v_errores_item := array_append(v_errores_item, 'La explicación es muy larga (máximo unos 200 caracteres).'::text);
     end if;
 
     if v_id <> '' then

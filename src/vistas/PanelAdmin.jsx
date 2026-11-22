@@ -20,6 +20,12 @@ const NOMBRES_ESTADO = {
 
 const NOMBRES_COMODIN = { '5050': '50:50', publico: 'Público', llamada: 'Llamada' }
 
+const NOMBRES_COPIA = {
+  finalizada: 'Al finalizar la partida',
+  antes_de_reiniciar: 'Antes de reiniciar',
+  manual: 'Manual',
+}
+
 function fechaArchivo() {
   const d = new Date()
   const dos = (n) => String(n).padStart(2, '0')
@@ -222,6 +228,41 @@ export default function PanelAdmin() {
             Exportar historial (CSV)
           </button>
         </div>
+      </section>
+
+      <section className="tarjeta">
+        <h2>Copias de notas guardadas</h2>
+        {estado.copias.length === 0 ? (
+          <p className="texto-suave">Aún no hay copias. Se guardan solas al finalizar y antes de reiniciar.</p>
+        ) : (
+          <ul className="lista-eventos">
+            {estado.copias.map((c) => (
+              <li key={c.id}>
+                {new Date(c.guardado_en).toLocaleString('es-CO')} — {NOMBRES_COPIA[c.motivo] || c.motivo}{' '}
+                <button
+                  type="button"
+                  className="boton chico"
+                  onClick={() =>
+                    descargarArchivo(
+                      `notas_copia_${c.id}.csv`,
+                      csvNotas(
+                        c.equipos.map((e) => ({
+                          equipo: e.nombre,
+                          nota: e.nota,
+                          vidas: e.vidas,
+                          aciertos: e.aciertos,
+                          estado: e.vidas > 0 ? 'Vivo' : 'Eliminado',
+                        })),
+                      ),
+                    )
+                  }
+                >
+                  Descargar CSV
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <Tiempos partida={partida} accion={accion} />
