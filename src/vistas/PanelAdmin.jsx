@@ -480,7 +480,7 @@ function NuevaPartida({ accion }) {
         confirmar escribe <strong>REINICIAR</strong>.
       </p>
       <div className="ajuste">
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="REINICIAR" aria-label="Confirmación" />
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="REINICIAR" aria-label="Confirmación" className="ancho" />
         <button
           type="button"
           className="boton peligro"

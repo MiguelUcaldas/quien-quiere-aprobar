@@ -10,7 +10,8 @@
     "probar-unitarias": "vitest run pruebas/unitarias.test.js",
     "probar-servidor": "vitest run pruebas/servidor.test.js",
     "probar-e2e": "playwright test",
-    "probar-todo": "npm run probar-unitarias && npm run probar-servidor && npm run build && npm run probar-e2e"
+    "probar-todo": "npm run probar-unitarias && npm run probar-servidor && npm run build && npm run probar-e2e",
+    "sincronizar-esquema": "node scripts/sincronizar-esquema.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

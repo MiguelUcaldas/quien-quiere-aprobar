@@ -973,3 +973,23 @@ input:focus {
     padding: 1.5rem 16px;
   }
 }
+
+/* ---------- Ajustes finales ---------- */
+
+button,
+input {
+  font-family: inherit;
+}
+
+.pantalla-general .enunciado {
+  font-size: 2.4rem;
+  max-width: 1600px;
+}
+
+.pantalla-general .enunciado.grande {
+  font-size: 3rem;
+}
+
+.ajuste input.ancho {
+  width: 11rem;
+}
