@@ -1,0 +1,27 @@
+{
+  "name": "quien-quiere-aprobar",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "probar-unitarias": "vitest run pruebas/unitarias.test.js",
+    "probar-servidor": "vitest run pruebas/servidor.test.js",
+    "probar-e2e": "playwright test",
+    "probar-todo": "npm run probar-unitarias && npm run probar-servidor && npm run build && npm run probar-e2e"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "preguntas": [
+    {
+      "id": "ALC-001",
+      "nivel": 1,
+      "area": "Alcance",
+      "enunciado": "¿Qué documento descompone jerárquicamente el trabajo total del proyecto en entregables?",
+      "opciones": {
+        "A": "Acta de constitución",
+        "B": "Estructura de Desglose del Trabajo (EDT)",
+        "C": "Registro de riesgos",
+        "D": "Matriz RACI"
+      },
+      "correcta": "B",
+      "explicacion": "La EDT (WBS) divide el alcance en paquetes de trabajo más pequeños y manejables."
+    },
+    {
+      "id": "RIE-001",
+      "nivel": 2,
+      "area": "Riesgos",
+      "enunciado": "¿Qué estrategia de respuesta a una amenaza traslada su impacto a un tercero, por ejemplo con un seguro?",
+      "opciones": {
+        "A": "Evitar",
+        "B": "Mitigar",
+        "C": "Transferir",
+        "D": "Aceptar"
+      },
+      "correcta": "C",
+      "explicacion": "Transferir pasa la responsabilidad y el impacto del riesgo a un tercero, como una aseguradora."
+    },
+    {
+      "id": "ADQ-001",
+      "nivel": 3,
+      "area": "Adquisiciones",
+      "enunciado": "¿Qué tipo de contrato traslada más riesgo de costos al vendedor?",
+      "opciones": {
+        "A": "Precio fijo cerrado",
+        "B": "Costo más honorarios fijos",
+        "C": "Tiempo y materiales",
+        "D": "Costo más honorarios por incentivos"
+      },
+      "correcta": "A",
+      "explicacion": "En el precio fijo cerrado el vendedor asume los sobrecostos, porque el precio pactado no cambia."
+    }
+  ]
+}

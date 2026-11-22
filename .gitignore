@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+
+# Contienen respuestas y claves reales: NUNCA se suben
+preguntas/preguntas.json
+supabase/claves.sql
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Pruebas
+test-results/
+playwright-report/
