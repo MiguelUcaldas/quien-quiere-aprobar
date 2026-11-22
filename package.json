@@ -11,7 +11,9 @@
     "probar-servidor": "vitest run pruebas/servidor.test.js",
     "probar-e2e": "playwright test",
     "probar-todo": "npm run probar-unitarias && npm run probar-servidor && npm run build && npm run probar-e2e",
-    "sincronizar-esquema": "node scripts/sincronizar-esquema.js"
+    "sincronizar-esquema": "node scripts/sincronizar-esquema.js",
+    "local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/levantar-local.ps1",
+    "reiniciar-base": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/reiniciar-base.ps1"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
