@@ -1,5 +1,42 @@
 # Informe de pruebas
 
+## Actualización del 30 de noviembre de 2026: modo mesa
+
+`npm run probar-todo` termina con código 0 partiendo de una base recién reiniciada (`npm run reiniciar-base`).
+
+| Grupo | Archivo | Pasan | Fallan |
+|---|---|---|---|
+| Unitarias | `pruebas/unitarias.test.js` | 12 | 0 |
+| Servidor, modo duelos | `pruebas/servidor.test.js` | 37 | 0 |
+| Servidor, modo mesa | `pruebas/mesa.test.js` | 14 | 0 |
+| Construcción | `npm run build` | sin errores | — |
+| Punta a punta, duelos | `pruebas/e2e/juego.spec.js` | 2 | 0 |
+| Punta a punta, modo mesa (celular 390×844) | `pruebas/e2e/mesa.spec.js` | 1 | 0 |
+
+Antes de empezar el modo mesa se corrieron las pruebas del modo duelos: todas pasaron (ver [DEUDA_TECNICA.md](DEUDA_TECNICA.md)).
+La E2E de duelos solo se ajustó para hacer clic en la pestaña "Modo duelos" del panel.
+
+**Qué cubren las pruebas del modo mesa (`pruebas/mesa.test.js`):**
+
+- Registro: nombre vacío y equipo fuera de 1 a 10 se rechazan; empieza con 3 vidas, nota 2.0 y sin `correcta` ni `explicacion`.
+- `anon` no puede leer `partidas_mesa`; las funciones del panel exigen la sesión del administrador.
+- Partida ganada: 6/6 = 5.0, niveles 1, 1, 1, 1, 1, 2, sin preguntas repetidas; terminada no acepta más respuestas.
+- Partida perdida por 3 errores (termina en la pregunta 3 con 2.0) y partida mixta (4 aciertos = 4.0, 1 vida).
+- Tiempo agotado: el aviso antes de tiempo se rechaza; después quita una vida; una respuesta correcta que llega tarde cuenta como error; si el celular no avisa, `mesa_estado` lo aplica.
+- 50:50: quita 2 incorrectas, una sola vez, no deja responder una quitada.
+- Cambiar pregunta: otra distinta del mismo nivel, sin perder vida, reloj nuevo, una sola vez y no vuelve a salir.
+- Recarga: `mesa_estado` devuelve exactamente la misma vista (resultado o pregunta con el mismo reloj).
+- 20 partidas simultáneas con `Promise.all`: cada una con su nombre, equipo, nota, vidas y aciertos esperados.
+- CSV del profesor: agrupa "María José Pérez", "  maria   jose PEREZ " y "MARÍA JOSÉ PÉREZ" del Equipo 2 en una fila con la mejor nota (4,5) y 3 intentos; el mismo nombre en el Equipo 3 es otra persona; orden por equipo y nombre; BOM y `;`. Contadores del panel (personas, partidas, promedio).
+
+**Punta a punta (`pruebas/e2e/mesa.spec.js`)**: en un celular 390×844, registro → 50:50 → cambiar pregunta → recarga a mitad de pregunta → un error → 6 preguntas → "Tu nota: 4.5" → recarga en la pantalla final → "Jugar otra vez" (conserva nombre y equipo) → segundo intento a medias. Luego el panel: contadores, tabla, descarga de ambos CSV (se revisan los bytes) y cambio a la pestaña de duelos. Capturas en `pruebas/capturas/mesa/`.
+
+**Banco real:** `preguntas/preguntas.json` (60 preguntas: 40 / 15 / 5, las 7 áreas) pasa `validarArchivoPreguntas` sin errores y `admin_cargar_preguntas` del servidor carga las 60.
+
+---
+
+## Informe original (22 de noviembre de 2026, modo duelos)
+
 Fecha: 22 de noviembre de 2026. Todo se probó **en local**: Supabase local (Docker dentro de WSL Ubuntu) y el frontend con Vite. No se subió nada a GitHub ni a un Supabase en la nube.
 
 ## Resultado

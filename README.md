@@ -1,11 +1,16 @@
 # ¿Quién quiere aprobar? — Edición PMBOK
 
 Juego de preguntas en tiempo real para la exposición del **Equipo 10 — Gestión de Proyectos según PMBOK**.
-Nueve equipos compiten en duelos y el Equipo 10 modera desde un panel de administración.
+Tiene dos modos:
+
+- **Modo mesa** (el que se usa en la clase): cada persona escanea un QR, se registra con su nombre y su equipo y juega **sola** desde su celular: 6 preguntas, 3 vidas, nota de 2.0 a 5.0. Intentos ilimitados; al profesor se le entrega la mejor nota de cada persona.
+- **Modo duelos** (el original): nueve equipos compiten en duelos y el Equipo 10 modera.
+
+- **Modo mesa** (`#/mesa`): la página del QR, pensada para celular en vertical. No pide clave.
 
 - **Pantalla general** (`#/pantalla`): se proyecta en el salón. Muestra el duelo, la pregunta, el cronómetro y el resultado.
 - **Pantalla de equipo** (`#/equipo`): una por equipo, en celular o portátil. Opciones, comodines, vidas y nota.
-- **Panel de administración** (`#/admin`): controla la partida, ajusta notas, carga preguntas y exporta las notas en CSV.
+- **Panel de administración** (`#/admin`): pestaña **Modo mesa** (partidas en vivo, contadores y CSV para el profesor) y pestaña **Modo duelos** (controla la partida, ajusta notas y exporta). En las dos se pueden cargar las preguntas.
 
 Las reglas completas están en [ESPECIFICACION.md](ESPECIFICACION.md). Las decisiones que no estaban en la especificación están en [DECISIONES.md](DECISIONES.md) y el resultado de las pruebas en [INFORME_PRUEBAS.md](INFORME_PRUEBAS.md).
 
@@ -21,7 +26,8 @@ Toda la lógica del juego está en [supabase/esquema.sql](supabase/esquema.sql),
 
 ```
 supabase/esquema.sql          tablas, permisos y funciones (es el archivo que se edita)
-supabase/migrations/          copia de esquema.sql para `supabase db reset` (npm run sincronizar-esquema)
+supabase/migrations/          20261122000000_esquema.sql: copia de esquema.sql (npm run sincronizar-esquema)
+                              20261130000000_modo_mesa.sql: modo mesa (se edita directamente)
 supabase/seed.sql             SOLO local: claves de prueba y 30 preguntas de ejemplo
 supabase/claves.ejemplo.sql   plantilla para poner las claves reales
 preguntas/preguntas.ejemplo.json  3 preguntas de ejemplo (formato del banco)
@@ -136,6 +142,7 @@ Las preguntas con errores no se cargan y el panel dice cuál falló y por qué.
 1. Entra a <https://supabase.com>, crea una cuenta y luego **New project** (plan gratuito). Guarda la contraseña de la base de datos.
 2. Cuando el proyecto esté listo, ve a **SQL Editor** → **New query**.
 3. Copia todo el contenido de [supabase/esquema.sql](supabase/esquema.sql), pégalo y pulsa **Run**. Debe terminar sin errores.
+4. Abre otra **New query**, copia todo [supabase/migrations/20261130000000_modo_mesa.sql](supabase/migrations/20261130000000_modo_mesa.sql) y pulsa **Run** (modo mesa). Siempre en este orden: primero `esquema.sql`.
 
 ### Paso 2. Poner las claves reales
 
@@ -181,6 +188,19 @@ Antes de subir, confirma con `git status` que **no** aparecen `preguntas/pregunt
 2. Revisa en **Tiempos** que diga 60 / 60 / 20.
 3. Abre la pantalla general en el computador del proyector (botón **Abrir pantalla general**).
 4. Escribe las claves de los equipos en el tablero. Si un equipo cambia de dispositivo, usa **Liberar sesión** en su fila.
+
+### Paso 8. Preparar el modo mesa (QR)
+
+1. Entra como administrador: el panel abre en la pestaña **Modo mesa**. Revisa que diga "60 s por pregunta" y que haya preguntas cargadas.
+2. Genera el QR con la URL pública:
+
+   ```powershell
+   npm run generar-qr -- https://<tu-usuario>.github.io/<tu-repo>/#/mesa
+   ```
+
+   Queda `qr-mesa.png` (1600 px) para imprimir y poner en la mesa.
+3. Si hiciste ensayos, descarga los CSV y luego usa **Borrar todas** (escribe `BORRAR`).
+4. Al final de la clase: **Descargar notas para el profesor** (una fila por persona con su mejor nota) y **Descargar todos los intentos**.
 
 ### Importante: Supabase pausa los proyectos gratuitos
 

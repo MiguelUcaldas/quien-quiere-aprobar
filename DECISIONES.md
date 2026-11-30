@@ -46,3 +46,17 @@ La especificación pide anotar aquí todo lo que no estaba definido y se decidi�
 34. **Botón "Salir" solo en el panel de administración.** A los equipos no se les dio para evitar que salgan por error; si cambian de dispositivo, el moderador libera la sesión.
 35. **Ruta base `/quien-quiere-aprobar/`** en `vite.config.js`. Si el repositorio se llama distinto hay que cambiarla (está explicado en el README).
 36. **Versiones fijadas**: React 18, React Router 6, Vite 6, Vitest 3, Playwright 1.x y supabase-js 2.
+
+## Modo mesa (30 de noviembre de 2026)
+
+37. **Niveles por posición: 1, 1, 1, 1, 1, 2.** La regla pedía priorizar nivel 1 con máximo 1 o 2 de nivel 2. Se eligió una sola de nivel 2, al final, para que la gente aprenda y gane. Si se acaban las preguntas de un nivel, se toma la del nivel más cercano que no se haya usado en esa partida.
+38. **Dos funciones RPC extra además de las pedidas: `mesa_estado(id)` y `mesa_siguiente(id)`.** `mesa_estado` es la que permite continuar después de recargar. `mesa_siguiente` arranca el reloj de la siguiente pregunta solo cuando la persona toca "Siguiente"; si se arrancara al responder, el tiempo correría mientras lee la explicación.
+39. **Tolerancias del reloj:** el aviso de "se acabó el tiempo" que manda el celular se acepta desde 1 s antes del límite (relojes distintos). Una respuesta que llega hasta 2 s tarde (demora de la red) todavía cuenta; después cuenta como tiempo agotado. Si el celular se apaga, `mesa_estado` aplica el tiempo agotado cuando la persona vuelve.
+40. **El id de la partida (uuid al azar) es la única credencial del jugador.** No hay clave: cualquiera con el QR juega, y nadie puede ver ni tocar la partida de otro sin conocer su id.
+41. **La partida sin terminar cuenta como intento** y su nota (que solo sube) entra en la mejor nota. El promedio del panel usa solo las partidas terminadas.
+42. **En el CSV del profesor, el nombre que aparece es el de la última vez que la persona lo escribió.** La agrupación usa el nombre en minúsculas, sin tildes (también ñ → n) y sin espacios dobles, más el equipo: "María José" del Equipo 2 y "maria  jose" del Equipo 2 son la misma persona; la del Equipo 3 es otra.
+43. **Tiempo configurable solo para pruebas** (`mesa_configuracion.segundos_pregunta`, 60 por defecto). Cada partida guarda sus segundos al empezar, así un cambio no afecta a quien ya está jugando.
+44. **El panel abre en la pestaña "Modo mesa"** y recuerda la última pestaña en la sesión del navegador. El botón "Abrir pantalla general" se movió a la pestaña "Modo duelos".
+45. **Botón "Borrar todas" del modo mesa** (escribiendo `BORRAR`), para limpiar los ensayos antes de la clase.
+46. **El 50:50 se gasta aunque después se cambie la pregunta**, porque cada comodín es una vez por partida.
+47. **Las pruebas usan la clave secreta del Supabase local** (la fija de desarrollo) solo para leer la respuesta correcta y poder jugar partidas completas. El navegador nunca la usa.

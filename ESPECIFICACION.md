@@ -466,3 +466,48 @@ Los tiempos (60 s de respuesta, 60 s de votación y +20 s de la llamada) se guar
 - Sonido y música.
 - Registro de integrantes por equipo (la nota es por equipo).
 - Edición de preguntas dentro de la app (se editan en el JSON).
+
+## 17. Modo mesa (cambio de alcance del 30 de noviembre de 2026)
+
+La dinámica de la clase cambió: en vez de duelos entre los 9 equipos, cada persona pasa por una mesa
+cuando quiere, escanea un QR y juega **sola** desde su celular. El modo duelos **no se borra**: queda
+en su propia pestaña del panel. El modo mesa tiene prioridad.
+
+**Ruta pública:** `#/mesa` (sin clave; es la URL del QR).
+
+**Registro:** "Nombre completo" (obligatorio, mínimo 3 letras) y "Equipo de trabajo" (Equipo 1 a Equipo 10).
+
+**Partida:**
+- 6 preguntas al azar, sin repetir dentro de la partida: las 5 primeras de nivel 1 y la sexta de nivel 2.
+- 60 segundos por pregunta. El tiempo lo valida el servidor con `inicio_pregunta`; si se acaba, cuenta como error.
+- 3 vidas. Cada error o tiempo agotado quita una. Con 0 vidas la partida termina.
+- Nota: empieza en 2.0 y suma 0.5 por acierto, máximo 5.0 (6 aciertos = 5.0).
+- Después de cada respuesta: si acertó, la opción correcta, la explicación y el botón "Siguiente".
+- Comodines, una vez por partida cada uno: **50:50** (quita 2 incorrectas) y **Cambiar pregunta**
+  (otra del mismo nivel, sin perder vida y con el reloj desde cero).
+- Pantalla final: "¡Terminaste! Tu nota: X.X", aciertos, vidas restantes y "Jugar otra vez".
+- Intentos ilimitados; se guardan todos. Si recargan la página, continúan donde iban (el id de la
+  partida queda en `localStorage`).
+- No usa Realtime: cada celular solo habla con su propia partida.
+
+**Servidor** ([supabase/migrations/20261130000000_modo_mesa.sql](supabase/migrations/20261130000000_modo_mesa.sql)):
+- Tabla `partidas_mesa` (id uuid, nombre, nombre_normalizado, equipo, vidas, nota, aciertos,
+  preguntas_respondidas, usado_5050, usado_cambio, preguntas_usadas, pregunta_actual,
+  inicio_pregunta, estado, creada, terminada, y además segundos_pregunta, opciones_quitadas y
+  ultima_respuesta). `anon` no la puede leer: todo pasa por funciones `SECURITY DEFINER`.
+- RPC del jugador (sin token): `mesa_iniciar(nombre, equipo)`, `mesa_estado(id)`,
+  `mesa_responder(id, opcion)` (opción `null` = se acabó el tiempo), `mesa_siguiente(id)`,
+  `mesa_usar_5050(id)`, `mesa_cambiar_pregunta(id)`. La respuesta correcta solo llega después de responder.
+- RPC del administrador (con token): `admin_mesa_listar`, `admin_mesa_exportar`,
+  `admin_mesa_configurar_tiempo` (solo pruebas) y `admin_mesa_borrar_todo` (exige escribir `BORRAR`).
+- Reutiliza la tabla `preguntas`. No toca `usada_en` (eso es del modo duelos).
+
+**Panel de administración, pestaña "Modo mesa"** (es la que abre por defecto):
+- Tabla que se refresca cada 5 s: nombre, equipo, nota, aciertos, estado y hora.
+- Contadores: personas distintas, partidas totales y nota promedio (de las partidas terminadas).
+- **Descargar notas para el profesor**: CSV (BOM UTF-8, separador `;`) con `equipo;nombre;mejor_nota;intentos`,
+  una fila por persona (agrupa por `nombre_normalizado` + equipo), ordenado por equipo y nombre.
+- **Descargar todos los intentos**: CSV con cada partida.
+- Carga de `preguntas.json` y borrado de los ensayos.
+
+**Banco de preguntas para el modo mesa:** unas 60 (40 de nivel 1, 15 de nivel 2 y 5 de nivel 3).

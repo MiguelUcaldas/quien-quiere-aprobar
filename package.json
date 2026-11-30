@@ -15,7 +15,8 @@
     "probar-todo": "npm run probar-unitarias && npm run probar-servidor && npm run probar-mesa && npm run build && npm run probar-e2e",
     "sincronizar-esquema": "node scripts/sincronizar-esquema.js",
     "local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/levantar-local.ps1",
-    "reiniciar-base": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/reiniciar-base.ps1"
+    "reiniciar-base": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/reiniciar-base.ps1",
+    "generar-qr": "node scripts/generar-qr.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^4.7.0",
+    "qrcode": "^1.5.4",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
   }
