@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { borrarSesion, esSesionInvalida, leerSesion, llamar, usarEstado } from '../conexion.js'
 import { usarReloj, usarVerificadorTiempos } from '../reloj.js'
-import { csvHistorial, csvNotas, descargarArchivo } from '../csv.js'
-import { validarArchivoPreguntas } from '../validarPreguntas.js'
+import { csvHistorial, csvNotas, descargarArchivo, fechaArchivo } from '../csv.js'
 import Aviso from '../componentes/Aviso.jsx'
+import CargaPreguntas from '../componentes/CargaPreguntas.jsx'
 import Cronometro from '../componentes/Cronometro.jsx'
 import Opciones from '../componentes/Opciones.jsx'
 import Vidas from '../componentes/Vidas.jsx'
+import PanelMesa from './PanelMesa.jsx'
 
 const NOMBRES_ESTADO = {
   sin_iniciar: 'Sin iniciar',
@@ -26,26 +27,87 @@ const NOMBRES_COPIA = {
   manual: 'Manual',
 }
 
-function fechaArchivo() {
-  const d = new Date()
-  const dos = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}_${dos(d.getHours())}${dos(d.getMinutes())}`
-}
+const CLAVE_PESTANA = 'qqa_admin_pestana'
 
+// Panel del moderador con dos pestañas: "Modo mesa" (la que se usa en la
+// clase, abre por defecto) y "Modo duelos" (el juego original).
 export default function PanelAdmin() {
-  usarReloj()
   const sesion = leerSesion()
   const token = sesion && sesion.rol === 'admin' ? sesion.token : null
-  const [aviso, setAviso] = useState({ mensaje: '', tipo: 'error' })
   const [salir, setSalir] = useState(false)
+  const [pestana, setPestana] = useState(() => {
+    try {
+      return sessionStorage.getItem(CLAVE_PESTANA) || 'mesa'
+    } catch {
+      return 'mesa'
+    }
+  })
+
+  const cerrarSesion = useCallback(() => {
+    borrarSesion()
+    setSalir(true)
+  }, [])
+
+  function elegir(nueva) {
+    setPestana(nueva)
+    try {
+      sessionStorage.setItem(CLAVE_PESTANA, nueva)
+    } catch {
+      // no importa
+    }
+  }
+
+  if (!token || salir) return <Navigate to="/" replace />
+
+  return (
+    <main className="panel-admin">
+      <header className="admin-cabecera">
+        <h1>Panel del moderador — Equipo 10</h1>
+        <div className="admin-acciones-cabecera">
+          <button type="button" className="boton" onClick={cerrarSesion}>
+            Salir
+          </button>
+        </div>
+      </header>
+      <nav className="pestanas" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={pestana === 'mesa'}
+          className={pestana === 'mesa' ? 'pestana activa' : 'pestana'}
+          onClick={() => elegir('mesa')}
+        >
+          Modo mesa
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={pestana === 'duelos'}
+          className={pestana === 'duelos' ? 'pestana activa' : 'pestana'}
+          onClick={() => elegir('duelos')}
+        >
+          Modo duelos
+        </button>
+      </nav>
+      {pestana === 'mesa' ? (
+        <PanelMesa token={token} alSesionInvalida={cerrarSesion} />
+      ) : (
+        <PanelDuelos token={token} alSesionInvalida={cerrarSesion} />
+      )}
+    </main>
+  )
+}
+
+
+// Pestaña "Modo duelos": el panel original, sin cambios en su lógica.
+function PanelDuelos({ token, alSesionInvalida }) {
+  usarReloj()
+  const [aviso, setAviso] = useState({ mensaje: '', tipo: 'error' })
   const { estado, error, refrescar } = usarEstado(() => llamar('estado_admin', { p_token: token }))
 
   useEffect(() => {
-    if (esSesionInvalida(error)) {
-      borrarSesion()
-      setSalir(true)
-    }
-  }, [error])
+    if (esSesionInvalida(error)) alSesionInvalida()
+  }, [error, alSesionInvalida])
 
   const partida = estado ? estado.partida : null
   const enJuego = partida && (partida.estado === 'respondiendo' || partida.estado === 'votacion_publico')
@@ -57,13 +119,8 @@ export default function PanelAdmin() {
     : null
   usarVerificadorTiempos(Boolean(enJuego), fin, refrescar)
 
-  if (!token || salir) return <Navigate to="/" replace />
   if (!estado) {
-    return (
-      <main className="panel-admin">
-        <p>{error ? error.message : 'Cargando…'}</p>
-      </main>
-    )
+    return <p>{error ? error.message : 'Cargando…'}</p>
   }
 
   async function accion(funcion, parametros = {}, mensajeOk = '') {
@@ -79,11 +136,6 @@ export default function PanelAdmin() {
     }
   }
 
-  function cerrarSesion() {
-    borrarSesion()
-    setSalir(true)
-  }
-
   async function exportar(tipo) {
     const datos = await accion('admin_exportar')
     if (!datos) return
@@ -95,18 +147,12 @@ export default function PanelAdmin() {
   const urlPantalla = window.location.href.split('#')[0] + '#/pantalla'
 
   return (
-    <main className="panel-admin">
-      <header className="admin-cabecera">
-        <h1>Panel del moderador — Equipo 10</h1>
-        <div className="admin-acciones-cabecera">
-          <a className="boton" href={urlPantalla} target="_blank" rel="noreferrer">
-            Abrir pantalla general
-          </a>
-          <button type="button" className="boton" onClick={cerrarSesion}>
-            Salir
-          </button>
-        </div>
-      </header>
+    <div className="pestana-contenido">
+      <p>
+        <a className="boton" href={urlPantalla} target="_blank" rel="noreferrer">
+          Abrir pantalla general
+        </a>
+      </p>
 
       <Aviso mensaje={aviso.mensaje} tipo={aviso.tipo} alCerrar={() => setAviso({ mensaje: '', tipo: 'error' })} />
 
@@ -280,7 +326,7 @@ export default function PanelAdmin() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   )
 }
 
@@ -352,81 +398,6 @@ function FilaEquipo({ equipo, accion }) {
         </button>
       </td>
     </tr>
-  )
-}
-
-function CargaPreguntas({ estado, accion }) {
-  const [informe, setInforme] = useState(null)
-  const [errorArchivo, setErrorArchivo] = useState('')
-  const entrada = useRef(null)
-  const disponibles = estado.preguntas.disponibles
-  const total = estado.preguntas.total
-
-  async function alElegirArchivo(evento) {
-    const archivo = evento.target.files && evento.target.files[0]
-    setInforme(null)
-    setErrorArchivo('')
-    if (!archivo) return
-    const texto = await archivo.text()
-    const revision = validarArchivoPreguntas(texto)
-    if (!revision.ok) {
-      setErrorArchivo(revision.error)
-    } else if (revision.validas.length === 0) {
-      setErrorArchivo('El archivo no tiene ninguna pregunta válida.')
-      setInforme({ cargadas: 0, por_nivel: {}, por_area: {}, errores: revision.errores })
-    } else {
-      // El servidor vuelve a validar y es quien decide qué se carga
-      const resultado = await accion('admin_cargar_preguntas', { p_datos: revision.datos })
-      if (resultado) setInforme(resultado)
-    }
-    if (entrada.current) entrada.current.value = ''
-  }
-
-  return (
-    <section className="tarjeta">
-      <h2>Preguntas</h2>
-      <p>
-        Disponibles (sin usar) por nivel: Nivel 1: <strong>{disponibles['1']}</strong> de {total['1']} · Nivel 2:{' '}
-        <strong>{disponibles['2']}</strong> de {total['2']} · Nivel 3: <strong>{disponibles['3']}</strong> de {total['3']}
-      </p>
-      <label className="boton">
-        Cargar preguntas (.json)
-        <input ref={entrada} type="file" accept=".json,application/json" onChange={alElegirArchivo} hidden data-prueba="archivo-preguntas" />
-      </label>
-      {errorArchivo && <Aviso mensaje={errorArchivo} />}
-      {informe && (
-        <div className="informe-carga" data-prueba="informe-carga">
-          <p>
-            Se cargaron <strong>{informe.cargadas}</strong> preguntas.
-          </p>
-          <p>
-            Por nivel:{' '}
-            {Object.entries(informe.por_nivel || {})
-              .map(([nivel, n]) => `Nivel ${nivel}: ${n}`)
-              .join(' · ')}
-          </p>
-          <p>
-            Por área:{' '}
-            {Object.entries(informe.por_area || {})
-              .map(([area, n]) => `${area}: ${n}`)
-              .join(' · ') || '—'}
-          </p>
-          {informe.errores && informe.errores.length > 0 && (
-            <>
-              <p className="texto-error">{informe.errores.length} preguntas con errores (no se cargaron):</p>
-              <ul className="lista-eventos">
-                {informe.errores.map((e) => (
-                  <li key={e.indice}>
-                    Pregunta {e.indice}
-                    {e.id ? ` (${e.id})` : ''}: {e.errores.join(' ')}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      )}
-    </section>
   )
 }
 
