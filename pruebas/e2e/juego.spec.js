@@ -57,6 +57,8 @@ test('duelo completo con 50:50, público, recarga, rebote y exportación', async
   await ingresar(admin, 'ADMIN')
   await expect(admin).toHaveURL(/#\/admin$/)
   await expect(admin.getByText('Panel del moderador')).toBeVisible()
+  // El panel abre en "Modo mesa"; el juego de duelos está en su propia pestaña
+  await admin.getByRole('tab', { name: 'Modo duelos' }).click()
 
   const equipos = {}
   for (let i = 1; i <= 9; i++) {
