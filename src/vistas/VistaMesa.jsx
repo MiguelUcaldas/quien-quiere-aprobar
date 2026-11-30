@@ -5,6 +5,7 @@ import Aviso from '../componentes/Aviso.jsx'
 import Cronometro from '../componentes/Cronometro.jsx'
 import Opciones from '../componentes/Opciones.jsx'
 import Vidas from '../componentes/Vidas.jsx'
+import { EtiquetaArea, NOMBRE_JUEGO, PieEquipo, Titulo } from '../componentes/Marca.jsx'
 
 // MODO MESA: cada persona juega sola desde su celular (escanea el QR).
 // Toda la lógica vive en el servidor; aquí solo se muestra el estado.
@@ -108,6 +109,7 @@ export default function VistaMesa() {
       {partida && partida.fase !== 'terminada' && <Marcador partida={partida} />}
       <Aviso mensaje={aviso} alCerrar={() => setAviso('')} />
       {contenido}
+      <PieEquipo />
     </main>
   )
 }
@@ -146,15 +148,14 @@ function Registro({ alEmpezar }) {
 
   return (
     <div className="tarjeta-ingreso mesa-registro">
-      <h1 className="titulo-juego">
-        ¿Quién quiere aprobar?
-        <span>Edición PMBOK</span>
-      </h1>
+      <Titulo />
+      <p className="mesa-bienvenida" data-prueba="bienvenida">
+        Pon a prueba lo que sabes de gestión de proyectos. 6 preguntas, 3 vidas y 2 comodines.
+      </p>
       <ul className="mesa-reglas">
-        <li>6 preguntas, 60 segundos cada una.</li>
-        <li>3 vidas: cada error o tiempo agotado quita una.</li>
-        <li>Empiezas con 2.0 y cada acierto suma 0.5 (máximo 5.0).</li>
-        <li>Comodines: 50:50 y Cambiar pregunta, una vez cada uno.</li>
+        <li>60 segundos por pregunta; si se acaba el tiempo, pierdes una vida.</li>
+        <li>Cada error también quita una vida.</li>
+        <li>Comodines, una vez cada uno: 50:50 y Cambiar pregunta.</li>
       </ul>
       <form onSubmit={enviar}>
         <label htmlFor="nombre">Nombre completo</label>
@@ -225,8 +226,9 @@ function PantallaPregunta({ partida, accion }) {
   return (
     <div className="panel-juego">
       <div className="mesa-cabecera-pregunta">
-        <span className="texto-suave">
-          {pregunta.area} · Nivel {pregunta.nivel}
+        <span className="mesa-datos-pregunta">
+          <EtiquetaArea area={pregunta.area} />
+          <span className="texto-suave">Nivel {pregunta.nivel}</span>
         </span>
         <Cronometro fin={pregunta.fin} />
       </div>
@@ -283,6 +285,7 @@ function PantallaResultado({ partida, alSiguiente }) {
       <p className={resultado.acerto ? 'resultado correcto' : 'resultado incorrecto'} data-prueba="resultado">
         {titulo}
       </p>
+      {pregunta && <EtiquetaArea area={pregunta.area} />}
       {pregunta && <p className="enunciado chico">{pregunta.enunciado}</p>}
       {pregunta && (
         <Opciones
@@ -305,6 +308,7 @@ function PantallaResultado({ partida, alSiguiente }) {
 function PantallaFinal({ partida, alJugarOtraVez }) {
   return (
     <div className="mensaje-espera final mesa-final">
+      <p className="mesa-final-marca">{NOMBRE_JUEGO}</p>
       <h2>¡Terminaste!</h2>
       <p className="nota-final" data-prueba="nota-final">
         Tu nota: {Number(partida.nota).toFixed(1)}

@@ -62,7 +62,7 @@ export default function PanelAdmin() {
   return (
     <main className="panel-admin">
       <header className="admin-cabecera">
-        <h1>Panel del moderador — Equipo 10</h1>
+        <h1>Desafío PMBOK — Panel del moderador (Equipo 10)</h1>
         <div className="admin-acciones-cabecera">
           <button type="button" className="boton" onClick={cerrarSesion}>
             Salir

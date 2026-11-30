@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { guardarSesion, leerSesion, llamar } from '../conexion.js'
 import Aviso from '../componentes/Aviso.jsx'
+import { PieEquipo, Titulo } from '../componentes/Marca.jsx'
 
 export default function Ingreso() {
   const navegar = useNavigate()
@@ -32,10 +33,7 @@ export default function Ingreso() {
   return (
     <main className="pagina-ingreso">
       <div className="tarjeta-ingreso">
-        <h1 className="titulo-juego">
-          ¿Quién quiere aprobar?
-          <span>Edición PMBOK</span>
-        </h1>
+        <Titulo />
         <form onSubmit={entrar}>
           <label htmlFor="clave">Clave</label>
           <input
@@ -55,6 +53,7 @@ export default function Ingreso() {
           <Link to="/pantalla">Abrir la pantalla general</Link>
         </p>
       </div>
+      <PieEquipo />
     </main>
   )
 }

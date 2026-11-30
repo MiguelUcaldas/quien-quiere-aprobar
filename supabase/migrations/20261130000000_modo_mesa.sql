@@ -1,5 +1,5 @@
 -- =====================================================================
--- ¿Quién quiere aprobar? — MODO MESA (juego individual desde el celular)
+-- Desafío PMBOK — MODO MESA (juego individual desde el celular)
 -- Se aplica DESPUÉS de esquema.sql. No modifica nada del modo duelos:
 -- solo agrega tablas y funciones nuevas y reutiliza la tabla preguntas.
 -- Se puede ejecutar de una sola vez en el editor SQL de Supabase.

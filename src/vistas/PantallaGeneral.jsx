@@ -2,14 +2,10 @@ import { llamar, usarEstado } from '../conexion.js'
 import { usarReloj, usarVerificadorTiempos } from '../reloj.js'
 import Cronometro from '../componentes/Cronometro.jsx'
 import Opciones from '../componentes/Opciones.jsx'
+import { EtiquetaArea, PieEquipo, Titulo as Marca } from '../componentes/Marca.jsx'
 
 function Titulo() {
-  return (
-    <h1 className="titulo-juego grande">
-      ¿Quién quiere aprobar?
-      <span>Edición PMBOK</span>
-    </h1>
-  )
+  return <Marca grande />
 }
 
 function Versus({ duelo }) {
@@ -39,6 +35,7 @@ export default function PantallaGeneral() {
       <main className="pantalla-general">
         <Titulo />
         <p className="mensaje-grande">Conectando…</p>
+        <PieEquipo />
       </main>
     )
   }
@@ -76,6 +73,7 @@ export default function PantallaGeneral() {
         )}
         {pregunta && (
           <>
+            <EtiquetaArea area={pregunta.area} />
             <p className="enunciado grande">{pregunta.enunciado}</p>
             <Opciones opciones={pregunta.opciones} />
           </>
@@ -88,6 +86,7 @@ export default function PantallaGeneral() {
         <Versus duelo={duelo} />
         <p className="mensaje-grande pausa">Tiempo pausado — votación del público</p>
         <Cronometro fin={estado.votacion && estado.votacion.fin_votacion} grande etiqueta="Votación" />
+        {pregunta && <EtiquetaArea area={pregunta.area} />}
         {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
       </>
     )
@@ -95,6 +94,7 @@ export default function PantallaGeneral() {
     contenido = (
       <>
         <Versus duelo={duelo} />
+        {pregunta && <EtiquetaArea area={pregunta.area} />}
         {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
         {pregunta && resultado && <Opciones opciones={pregunta.opciones} correcta={resultado.correcta} />}
         {resultado && (
@@ -120,5 +120,10 @@ export default function PantallaGeneral() {
     )
   }
 
-  return <main className={`pantalla-general estado-${estado.estado}`}>{contenido}</main>
+  return (
+    <main className={`pantalla-general estado-${estado.estado}`}>
+      {contenido}
+      <PieEquipo />
+    </main>
+  )
 }

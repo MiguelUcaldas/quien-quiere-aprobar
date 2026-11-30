@@ -8,6 +8,7 @@ import Comodines from '../componentes/Comodines.jsx'
 import Cronometro from '../componentes/Cronometro.jsx'
 import Opciones from '../componentes/Opciones.jsx'
 import Vidas from '../componentes/Vidas.jsx'
+import { EtiquetaArea, PieEquipo } from '../componentes/Marca.jsx'
 
 function Esquina({ equipo }) {
   return (
@@ -107,6 +108,7 @@ export default function VistaEquipo() {
         <p className="nota-final" data-prueba="nota-final">
           Tu nota final: {Number(equipo.nota).toFixed(1)}
         </p>
+        <PieEquipo />
       </div>
     )
   } else if (estado.en_duelo && duelo) {
@@ -118,6 +120,7 @@ export default function VistaEquipo() {
       <div className="panel-juego">
         <p className="rol-banner">Votación del público — ayuda al Equipo {v.llamante}</p>
         <Cronometro fin={v.fin_votacion} etiqueta="Votación" />
+        {pregunta && <EtiquetaArea area={pregunta.area} />}
         {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
         {v.ya_vote ? (
           <>
@@ -135,6 +138,7 @@ export default function VistaEquipo() {
       <div className="panel-juego">
         <p className="rol-banner" data-prueba="ayudando">Estás ayudando al Equipo {amigo.llamante}</p>
         <Cronometro fin={duelo.fin_respuesta} />
+        {pregunta && <EtiquetaArea area={pregunta.area} />}
         {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
         <Opciones
           opciones={pregunta && pregunta.opciones}
@@ -216,6 +220,7 @@ function PantallaDuelo({ estado, accion }) {
         <p className={resultado.acerte ? 'resultado correcto' : 'resultado incorrecto'} data-prueba="resultado-duelo">
           {resultado.acerte ? '¡Correcto! +0.5' : 'Incorrecto — pierdes una vida'}
         </p>
+        {pregunta && <EtiquetaArea area={pregunta.area} />}
         {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
         <Opciones
           opciones={pregunta && pregunta.opciones}
@@ -255,7 +260,8 @@ function PantallaDuelo({ estado, accion }) {
         )}
       </div>
       {banner}
-      {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
+      {pregunta && <EtiquetaArea area={pregunta.area} />}
+        {pregunta && <p className="enunciado">{pregunta.enunciado}</p>}
       <Opciones
         opciones={pregunta && pregunta.opciones}
         quitadas={quitadas}

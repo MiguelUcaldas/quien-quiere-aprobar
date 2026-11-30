@@ -1,4 +1,6 @@
-# Especificación: "¿Quién quiere aprobar? — Edición PMBOK"
+# Especificación: "Desafío PMBOK — Gestión de Proyectos según PMBOK® 6ª edición"
+
+> El juego se llamaba "¿Quién quiere aprobar? — Edición PMBOK"; el 30 de noviembre de 2026 se cambió el nombre (ver la sección 17).
 
 Juego multijugador en tiempo real, al estilo de un concurso de preguntas, para la exposición del **Equipo 10 — Gestión de Proyectos según PMBOK (demás gestiones)**. Se juega en vivo en clase. Hay 9 equipos que compiten y el Equipo 10 modera.
 
@@ -390,7 +392,7 @@ El README debe explicar todo esto paso a paso, con un lenguaje claro para alguie
 ## 13. Diseño visual
 
 - Estética de concurso de televisión: fondo azul oscuro o morado profundo, acentos dorados, opciones en forma de cápsula y transiciones suaves.
-- **Estilo propio:** sin logo, sin nombre, sin música ni ningún elemento de marca del programa original. Nombre del juego: **"¿Quién quiere aprobar? — Edición PMBOK"**.
+- **Estilo propio:** sin logo, sin nombre, sin música ni ningún elemento de marca del programa original. Nombre del juego: **"Desafío PMBOK"**, subtítulo **"Gestión de Proyectos según PMBOK® 6ª edición"**, con las 7 áreas debajo y el pie "Presentado por el Equipo 10 — Gestión de Proyectos según PMBOK (demás gestiones)".
 - La pantalla general debe verse bien proyectada a 1920×1080. Las pantallas de equipo deben funcionar en celular (en vertical) y en portátil.
 - Colores claros para el resultado: verde para correcto y rojo para incorrecto, siempre acompañados de texto (no solo color).
 - Sin sonido en esta versión.

@@ -1,5 +1,5 @@
 -- =====================================================================
--- ¿Quién quiere aprobar? — Edición PMBOK
+-- Desafío PMBOK — Gestión de Proyectos según PMBOK® 6ª edición
 -- Esquema completo: tablas, permisos (RLS) y funciones RPC.
 -- Se puede ejecutar de una sola vez en el editor SQL de Supabase.
 -- Toda la lógica del juego vive aquí. El navegador solo muestra el estado.

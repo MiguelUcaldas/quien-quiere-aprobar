@@ -1,4 +1,4 @@
-# ¿Quién quiere aprobar? — Edición PMBOK
+# Desafío PMBOK — Gestión de Proyectos según PMBOK® 6ª edición
 
 Juego de preguntas en tiempo real para la exposición del **Equipo 10 — Gestión de Proyectos según PMBOK**.
 Tiene dos modos:

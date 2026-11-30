@@ -1139,3 +1139,124 @@ select:focus {
   border-color: var(--borde);
   background: var(--tarjeta);
 }
+
+/* ---------- Marca: Desafío PMBOK ---------- */
+
+.marca {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.marca .titulo-juego {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.subtitulo-juego {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--texto);
+  line-height: 1.3;
+}
+
+.areas-juego {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.areas-juego li {
+  font-size: 0.72rem;
+  padding: 0.18em 0.6em;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  color: var(--texto-suave);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.marca.grande .titulo-juego {
+  font-size: 5rem;
+}
+
+.marca.grande .subtitulo-juego {
+  font-size: 1.8rem;
+}
+
+.marca.grande .areas-juego {
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.marca.grande .areas-juego li {
+  font-size: 1.2rem;
+}
+
+.pie-equipo {
+  margin: 1.5rem auto 0;
+  padding: 0 1rem;
+  max-width: 560px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  opacity: 0.8;
+}
+
+.pagina-ingreso {
+  flex-direction: column;
+}
+
+.pantalla-general .pie-equipo {
+  max-width: none;
+  margin-top: auto;
+  font-size: 1.1rem;
+}
+
+.etiqueta-area {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  color: var(--fondo-1);
+  background: var(--dorado);
+}
+
+.pantalla-general .etiqueta-area {
+  align-self: center;
+  font-size: 1.3rem;
+}
+
+.mesa-datos-pregunta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mesa-bienvenida {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.mesa-final-marca {
+  margin: 0 0 0.3rem;
+  color: var(--dorado);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.sin-corte {
+  white-space: nowrap;
+}

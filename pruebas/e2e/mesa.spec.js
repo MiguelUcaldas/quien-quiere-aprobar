@@ -34,6 +34,22 @@ test('modo mesa en celular: registro, 6 preguntas, nota final y CSV del profesor
   // ---------- Registro ----------
   await expect(celular.getByLabel('Nombre completo')).toBeVisible()
   await expect(celular.getByRole('button', { name: 'Empezar' })).toBeDisabled()
+  // Marca: nombre, subtítulo, las 7 áreas, bienvenida y pie, sin cortarse a 390 px
+  await expect(celular.getByRole('heading', { name: 'Desafío PMBOK' })).toBeVisible()
+  await expect(celular.getByText('Gestión de Proyectos según PMBOK® 6ª edición')).toBeVisible()
+  await expect(celular.locator('.areas-juego li')).toHaveText(['Integración', 'Alcance', 'Recursos', 'Comunicaciones', 'Riesgos', 'Adquisiciones', 'Interesados'])
+  await expect(celular.locator('[data-prueba="bienvenida"]')).toHaveText(
+    'Pon a prueba lo que sabes de gestión de proyectos. 6 preguntas, 3 vidas y 2 comodines.',
+  )
+  await expect(celular.locator('[data-prueba="pie-equipo"]')).toHaveText(
+    'Presentado por el Equipo 10 — Gestión de Proyectos según PMBOK (demás gestiones)',
+  )
+  await expect(celular.getByText(/Quién quiere aprobar/)).toHaveCount(0)
+  const titulo = await celular.getByRole('heading', { name: 'Desafío PMBOK' }).boundingBox()
+  expect(titulo.x).toBeGreaterThanOrEqual(0)
+  expect(titulo.x + titulo.width).toBeLessThanOrEqual(390)
+  expect(await celular.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  expect(await celular.title()).toContain('Desafío PMBOK')
   await celular.screenshot({ path: CAPTURAS + '01_registro.png' })
   await celular.getByLabel('Nombre completo').fill(NOMBRE)
   await celular.getByLabel('Equipo de trabajo').selectOption('7')
@@ -42,6 +58,9 @@ test('modo mesa en celular: registro, 6 preguntas, nota final y CSV del profesor
   // ---------- Pregunta 1: 50:50 y acierto ----------
   await expect(celular.getByText('Pregunta 1 de 6')).toBeVisible()
   await expect(celular.locator('[data-prueba="cronometro"]')).toBeVisible()
+  await expect(celular.locator('[data-prueba="etiqueta-area"]')).toHaveText(
+    /^(Integración|Alcance|Recursos|Comunicaciones|Riesgos|Adquisiciones|Interesados)$/,
+  )
   await celular.screenshot({ path: CAPTURAS + '02_pregunta.png' })
   let enunciado = await enunciadoActual(celular)
   let correcta = await correctaDe(enunciado)
@@ -103,6 +122,7 @@ test('modo mesa en celular: registro, 6 preguntas, nota final y CSV del profesor
   await expect(celular.locator('[data-prueba="nota-final"]')).toHaveText('Tu nota: 4.5')
   await expect(celular.locator('[data-prueba="aciertos"]')).toHaveText('5')
   await expect(celular.locator('[data-prueba="vidas-restantes"]')).toHaveText('2')
+  await expect(celular.locator('[data-prueba="pie-equipo"]')).toBeVisible()
   await celular.screenshot({ path: CAPTURAS + '08_final.png' })
 
   // Recargar en la pantalla final la mantiene; "Jugar otra vez" vuelve al registro con los datos
