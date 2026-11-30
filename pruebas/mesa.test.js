@@ -284,6 +284,45 @@ describe('Modo mesa: panel y CSV para el profesor', () => {
     )
   })
 
+  it('borrar una partida no afecta a las demás', async () => {
+    await rpc('admin_mesa_borrar_todo', { p_token: admin, p_confirmacion: 'BORRAR' })
+    const a = (await jugar('Borrar Uno', 1, [true, true, true, true, true, true])).vista
+    const b = await iniciar('Borrar Dos', 2)
+    const c = (await jugar('Borrar Tres', 3, [false, false, false])).vista
+
+    const r = await rpc('mesa_borrar_partida', { p_token: admin, p_id: b.id })
+    expect(r).toMatchObject({ ok: true, id: b.id, nombre: 'Borrar Dos' })
+
+    const lista = await rpc('admin_mesa_listar', { p_token: admin })
+    expect(lista.partidas.map((p) => p.nombre).sort()).toEqual(['Borrar Tres', 'Borrar Uno'])
+    expect(lista.resumen).toMatchObject({ partidas: 2, personas: 2 })
+    // Las otras partidas siguen intactas y jugables por su dueño
+    expect(await estado(a.id)).toEqual(a)
+    expect(await estado(c.id)).toEqual(c)
+    // La borrada ya no existe para el celular ni se puede borrar dos veces
+    expect(await rpcFalla('mesa_estado', { p_id: b.id })).toMatch(/Partida no encontrada/)
+    expect(await rpcFalla('mesa_borrar_partida', { p_token: admin, p_id: b.id })).toMatch(/ya no existe/)
+  })
+
+  it('un token que no es de administrador no puede borrar una partida', async () => {
+    const vista = await iniciar('No Borrable', 4)
+    // Token de un equipo del modo duelos (sesión real, pero no de admin)
+    await rpc('admin_liberar_sesion', { p_token: admin, p_equipo: 3 })
+    const equipo = (await rpc('iniciar_sesion', { p_clave: 'EQUIPO3' })).token
+    try {
+      expect(await rpcFalla('mesa_borrar_partida', { p_token: equipo, p_id: vista.id })).toMatch(/Sesión no válida/)
+      // Token inventado, y el id de la propia partida usado como token
+      expect(
+        await rpcFalla('mesa_borrar_partida', { p_token: '00000000-0000-0000-0000-000000000000', p_id: vista.id }),
+      ).toMatch(/Sesión no válida/)
+      expect(await rpcFalla('mesa_borrar_partida', { p_token: vista.id, p_id: vista.id })).toMatch(/Sesión no válida/)
+      // Sigue existiendo
+      expect((await estado(vista.id)).nombre).toBe('No Borrable')
+    } finally {
+      await rpc('admin_liberar_sesion', { p_token: admin, p_equipo: 3 })
+    }
+  })
+
   it('borrar todo exige escribir BORRAR', async () => {
     expect(await rpcFalla('admin_mesa_borrar_todo', { p_token: admin, p_confirmacion: 'borrar' })).toMatch(/escribe BORRAR/)
     const r = await rpc('admin_mesa_borrar_todo', { p_token: admin, p_confirmacion: 'BORRAR' })

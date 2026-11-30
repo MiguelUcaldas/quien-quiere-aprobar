@@ -68,7 +68,7 @@ export default function PanelMesa({ token, alSesionInvalida }) {
   }
 
   const { resumen, partidas } = datos
-  const urlMesa = window.location.href.split('#')[0] + '#/mesa'
+  const urlQr = window.location.origin + window.location.pathname + '#/qr'
   const sinPreguntas = Number(datos.preguntas['1']) + Number(datos.preguntas['2']) + Number(datos.preguntas['3']) === 0
 
   return (
@@ -102,12 +102,11 @@ export default function PanelMesa({ token, alSesionInvalida }) {
         </div>
       </section>
 
-      <p className="texto-suave">
-        Enlace del QR:{' '}
-        <a href={urlMesa} target="_blank" rel="noreferrer">
-          {urlMesa}
-        </a>{' '}
-        · {datos.segundos_pregunta} s por pregunta · Se actualiza cada 5 s.
+      <p className="mesa-barra-qr">
+        <a className="boton" href={urlQr} target="_blank" rel="noopener" data-prueba="ver-qr">
+          Ver QR
+        </a>
+        <span className="texto-suave">{datos.segundos_pregunta} s por pregunta · Se actualiza cada 5 s.</span>
       </p>
 
       <section className="tarjeta">
@@ -122,27 +121,19 @@ export default function PanelMesa({ token, alSesionInvalida }) {
                 <th>Aciertos</th>
                 <th>Estado</th>
                 <th>Hora</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {partidas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="texto-suave">
+                  <td colSpan={7} className="texto-suave">
                     Aún no hay partidas.
                   </td>
                 </tr>
               )}
               {partidas.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.nombre}</td>
-                  <td>Equipo {p.equipo}</td>
-                  <td>{Number(p.nota).toFixed(1)}</td>
-                  <td>
-                    {p.aciertos} de {p.preguntas_respondidas}
-                  </td>
-                  <td>{NOMBRES_ESTADO[p.estado] || p.estado}</td>
-                  <td>{hora(p.creada)}</td>
-                </tr>
+                <FilaPartida key={p.id} partida={p} accion={accion} />
               ))}
             </tbody>
           </table>
@@ -173,5 +164,50 @@ export default function PanelMesa({ token, alSesionInvalida }) {
         </div>
       </section>
     </div>
+  )
+}
+
+// Fila de la tabla con su botón "Borrar". La confirmación aparece en la misma fila.
+function FilaPartida({ partida, accion }) {
+  const [confirmando, setConfirmando] = useState(false)
+  const [borrando, setBorrando] = useState(false)
+
+  async function borrar() {
+    setBorrando(true)
+    const ok = await accion('mesa_borrar_partida', { p_id: partida.id }, `Partida de ${partida.nombre} borrada.`)
+    if (!ok) {
+      setBorrando(false)
+      setConfirmando(false)
+    }
+  }
+
+  return (
+    <tr data-partida={partida.id}>
+      <td>{partida.nombre}</td>
+      <td>Equipo {partida.equipo}</td>
+      <td>{Number(partida.nota).toFixed(1)}</td>
+      <td>
+        {partida.aciertos} de {partida.preguntas_respondidas}
+      </td>
+      <td>{NOMBRES_ESTADO[partida.estado] || partida.estado}</td>
+      <td>{hora(partida.creada)}</td>
+      <td className="celda-borrar">
+        {confirmando ? (
+          <span className="confirmar-fila">
+            ¿Borrar a {partida.nombre}?{' '}
+            <button type="button" className="boton chico peligro" onClick={borrar} disabled={borrando} data-prueba="borrar-si">
+              Sí
+            </button>{' '}
+            <button type="button" className="boton chico" onClick={() => setConfirmando(false)} disabled={borrando} data-prueba="borrar-no">
+              No
+            </button>
+          </span>
+        ) : (
+          <button type="button" className="boton chico" onClick={() => setConfirmando(true)} data-prueba="borrar-partida">
+            Borrar
+          </button>
+        )}
+      </td>
+    </tr>
   )
 }

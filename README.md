@@ -6,7 +6,8 @@ Tiene dos modos:
 - **Modo mesa** (el que se usa en la clase): cada persona escanea un QR, se registra con su nombre y su equipo y juega **sola** desde su celular: 6 preguntas, 3 vidas, nota de 2.0 a 5.0. Intentos ilimitados; al profesor se le entrega la mejor nota de cada persona.
 - **Modo duelos** (el original): nueve equipos compiten en duelos y el Equipo 10 modera.
 
-- **Modo mesa** (`#/mesa`): la página del QR, pensada para celular en vertical. No pide clave.
+- **Modo mesa** (`#/mesa`): la página que abre el QR, pensada para celular en vertical. No pide clave.
+- **Página del QR** (`#/qr`): solo la marca y el QR grande que lleva a `#/mesa`, para dejarla abierta en un portátil (F11). Se abre con el botón **Ver QR** del panel.
 
 - **Pantalla general** (`#/pantalla`): se proyecta en el salón. Muestra el duelo, la pregunta, el cronómetro y el resultado.
 - **Pantalla de equipo** (`#/equipo`): una por equipo, en celular o portátil. Opciones, comodines, vidas y nota.
@@ -142,7 +143,8 @@ Las preguntas con errores no se cargan y el panel dice cuál falló y por qué.
 1. Entra a <https://supabase.com>, crea una cuenta y luego **New project** (plan gratuito). Guarda la contraseña de la base de datos.
 2. Cuando el proyecto esté listo, ve a **SQL Editor** → **New query**.
 3. Copia todo el contenido de [supabase/esquema.sql](supabase/esquema.sql), pégalo y pulsa **Run**. Debe terminar sin errores.
-4. Abre otra **New query**, copia todo [supabase/migrations/20261130000000_modo_mesa.sql](supabase/migrations/20261130000000_modo_mesa.sql) y pulsa **Run** (modo mesa). Siempre en este orden: primero `esquema.sql`.
+4. Abre otra **New query**, copia todo [supabase/migrations/20261130000000_modo_mesa.sql](supabase/migrations/20261130000000_modo_mesa.sql) y pulsa **Run** (modo mesa).
+5. Abre otra **New query**, copia todo [supabase/migrations/20261130130000_mesa_borrar_partida.sql](supabase/migrations/20261130130000_mesa_borrar_partida.sql) y pulsa **Run** (botón "Borrar" de cada partida). Siempre en este orden: `esquema.sql`, luego las migraciones por fecha.
 
 ### Paso 2. Poner las claves reales
 
@@ -192,7 +194,7 @@ Antes de subir, confirma con `git status` que **no** aparecen `preguntas/pregunt
 ### Paso 8. Preparar el modo mesa (QR)
 
 1. Entra como administrador: el panel abre en la pestaña **Modo mesa**. Revisa que diga "60 s por pregunta" y que haya preguntas cargadas.
-2. Genera el QR con la URL pública:
+2. Abre **Ver QR** en el portátil de la mesa y ponlo en pantalla completa (F11). Si prefieres un QR impreso, genéralo con la URL pública:
 
    ```powershell
    npm run generar-qr -- https://<tu-usuario>.github.io/<tu-repo>/#/mesa

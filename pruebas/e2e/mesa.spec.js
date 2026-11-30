@@ -3,6 +3,8 @@
 // y después la descarga del CSV para el profesor desde el panel.
 import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
+import jsQR from 'jsqr'
+import { PNG } from 'pngjs'
 import { correctaDe, olvidarCorrectas, rpc, tokenAdmin } from '../ayudas.js'
 
 const CAPTURAS = 'pruebas/capturas/mesa/'
@@ -168,10 +170,77 @@ test('modo mesa en celular: registro, 6 preguntas, nota final y CSV del profesor
   expect(intentos).toHaveLength(3)
   expect(intentos[0]).toBe('equipo;nombre;nota;aciertos;vidas;preguntas_respondidas;usado_5050;usado_cambio;estado;inicio;fin')
 
+  // Botón "Ver QR": abre #/qr en una pestaña nueva
+  const verQr = admin.locator('[data-prueba="ver-qr"]')
+  await expect(verQr).toHaveText('Ver QR')
+  await expect(verQr).toHaveAttribute('target', '_blank')
+  await expect(verQr).toHaveAttribute('rel', 'noopener')
+  await expect(verQr).toHaveAttribute('href', /#\/qr$/)
+  const [pestanaQr] = await Promise.all([contextoAdmin.waitForEvent('page'), verQr.click()])
+  await expect(pestanaQr).toHaveURL(/#\/qr$/)
+  await expect(pestanaQr.locator('[data-prueba="qr"]')).toBeVisible()
+  await pestanaQr.close()
+
+  // Borrar una partida: confirmación en la misma fila, "No" la deja, "Sí" la borra
+  const filaJugando = admin.locator('[data-prueba="tabla-mesa"] tr', { hasText: 'Jugando' })
+  await filaJugando.locator('[data-prueba="borrar-partida"]').click()
+  await expect(filaJugando).toContainText(`¿Borrar a ${NOMBRE}?`)
+  await admin.screenshot({ path: CAPTURAS + '10_confirmar_borrar_fila.png' })
+  await filaJugando.locator('[data-prueba="borrar-no"]').click()
+  await expect(filaJugando.locator('[data-prueba="borrar-partida"]')).toBeVisible()
+  await expect(admin.locator('[data-prueba="mesa-partidas"]')).toHaveText('2')
+  await filaJugando.locator('[data-prueba="borrar-partida"]').click()
+  await filaJugando.locator('[data-prueba="borrar-si"]').click()
+  await expect(admin.getByText(`Partida de ${NOMBRE} borrada.`)).toBeVisible()
+  await expect(admin.locator('[data-prueba="mesa-partidas"]')).toHaveText('1')
+  await expect(admin.locator('[data-prueba="tabla-mesa"] tbody tr')).toHaveCount(1)
+  await expect(admin.locator('[data-prueba="tabla-mesa"]')).toContainText('Terminada')
+
   // El modo duelos sigue en su propia pestaña
   await admin.getByRole('tab', { name: 'Modo duelos' }).click()
   await expect(admin.locator('[data-prueba="estado-partida"]')).toBeVisible()
 
   await contexto.close()
   await contextoAdmin.close()
+})
+
+test('#/qr muestra solo la marca y un QR que apunta a #/mesa', async ({ browser }) => {
+  // Portátil en pantalla completa
+  const contexto = await browser.newContext({ viewport: { width: 1366, height: 768 } })
+  const pagina = await contexto.newPage()
+  await pagina.goto('#/qr')
+  const qr = pagina.locator('[data-prueba="qr"]')
+  await expect(qr).toBeVisible()
+  await expect(pagina.getByRole('heading', { name: 'Desafío PMBOK' })).toBeVisible()
+  await expect(pagina.getByText('Gestión de Proyectos según PMBOK® 6ª edición')).toBeVisible()
+  await expect(pagina.getByText('Escanea con tu celular para jugar')).toBeVisible()
+  await expect(pagina.locator('[data-prueba="pie-equipo"]')).toBeVisible()
+  // Sin menús, botones, enlaces ni datos del admin
+  await expect(pagina.locator('button, a, nav, input, select')).toHaveCount(0)
+
+  // La URL esperada sale de donde está abierta la página: origin + pathname + '#/mesa'
+  const esperada = await pagina.evaluate(() => window.location.origin + window.location.pathname + '#/mesa')
+  expect(esperada).toMatch(/\/quien-quiere-aprobar\/#\/mesa$/)
+  await expect(qr).toHaveAttribute('data-url', esperada)
+
+  // El QR ocupa la mayor parte de la pantalla y cabe completo sin desplazarse
+  const caja = await pagina.locator('[data-prueba="qr-recuadro"]').boundingBox()
+  expect(caja.height).toBeGreaterThan(768 * 0.55)
+  expect(caja.y + caja.height).toBeLessThanOrEqual(768)
+  expect(await pagina.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(768)
+  await pagina.screenshot({ path: CAPTURAS + '11_pagina_qr.png' })
+
+  // Se lee el QR de la imagen real (recuadro blanco con su zona de silencio)
+  const imagen = PNG.sync.read(await pagina.locator('[data-prueba="qr-recuadro"]').screenshot())
+  const leido = jsQR(new Uint8ClampedArray(imagen.data), imagen.width, imagen.height)
+  expect(leido).not.toBeNull()
+  expect(leido.data).toBe(esperada)
+
+  // También se lee en un celular vertical
+  await pagina.setViewportSize({ width: 390, height: 844 })
+  await expect(qr).toBeVisible()
+  const chica = PNG.sync.read(await pagina.locator('[data-prueba="qr-recuadro"]').screenshot())
+  expect(jsQR(new Uint8ClampedArray(chica.data), chica.width, chica.height).data).toBe(esperada)
+  expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await contexto.close()
 })

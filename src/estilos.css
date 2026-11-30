@@ -1260,3 +1260,85 @@ select:focus {
 .sin-corte {
   white-space: nowrap;
 }
+
+/* ---------- Página del QR (#/qr) ---------- */
+
+.pagina-qr {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5vh;
+  padding: 2.5vh 2vw 1.5vh;
+  overflow: hidden;
+  text-align: center;
+}
+
+.qr-marca .titulo-juego {
+  margin: 0;
+  font-size: clamp(2rem, 6vh, 4.5rem);
+  line-height: 1.05;
+}
+
+.qr-marca .subtitulo-juego {
+  font-size: clamp(1rem, 2.6vh, 1.8rem);
+}
+
+/* El QR ocupa la mayor parte de la pantalla: se ajusta al lado más corto que quede libre */
+.qr-recuadro {
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  max-width: 94vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: clamp(16px, 4vh, 48px);
+  box-shadow: 0 0 0 6px var(--dorado), 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.qr-recuadro img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.qr-cargando {
+  color: #1a0f52;
+  font-weight: 700;
+}
+
+.qr-instruccion {
+  margin: 0;
+  font-size: clamp(1.3rem, 4vh, 3rem);
+  font-weight: 800;
+  color: var(--dorado);
+}
+
+.pagina-qr .pie-equipo {
+  margin: 0;
+  font-size: clamp(0.8rem, 1.8vh, 1.2rem);
+  max-width: none;
+}
+
+.mesa-barra-qr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.celda-borrar {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.confirmar-fila {
+  color: #ffb4b4;
+  font-weight: 700;
+}

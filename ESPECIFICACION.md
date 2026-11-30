@@ -511,5 +511,9 @@ en su propia pestaña del panel. El modo mesa tiene prioridad.
   una fila por persona (agrupa por `nombre_normalizado` + equipo), ordenado por equipo y nombre.
 - **Descargar todos los intentos**: CSV con cada partida.
 - Carga de `preguntas.json` y borrado de los ensayos.
+- Botón **Ver QR**: abre `#/qr` en una pestaña nueva.
+- Botón **Borrar** en cada fila, con confirmación en la misma fila ("¿Borrar a <nombre>? Sí / No"). Usa `mesa_borrar_partida(token, id)` ([migración propia](supabase/migrations/20261130130000_mesa_borrar_partida.sql)), que exige sesión de administrador.
+
+**Página del QR (`#/qr`, pública):** solo "Desafío PMBOK", el subtítulo, el QR grande sobre un recuadro blanco (zona de silencio), "Escanea con tu celular para jugar" y el pie del Equipo 10. El QR se genera en el navegador con `qrcode` y apunta a `origin + pathname + '#/mesa'`, así sirve en local y publicado.
 
 **Banco de preguntas para el modo mesa:** unas 60 (40 de nivel 1, 15 de nivel 2 y 5 de nivel 3).
