@@ -57,3 +57,35 @@ export async function ingresarEquipos(equipos, ids = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   )
   return equipos
 }
+
+// ---- Modo mesa ----
+
+// Cliente con la clave secreta del Supabase LOCAL (SUPABASE_SECRET_KEY en .env.local,
+// la muestra `supabase status`; no lleva VITE_ y no llega al navegador). Solo las pruebas lo usan para saber cuál es la
+// respuesta correcta sin pasar por las funciones públicas.
+const CLAVE_SECRETA_LOCAL = process.env.SUPABASE_SECRET_KEY || env.SUPABASE_SECRET_KEY
+export const supabaseServicio = createClient(env.VITE_SUPABASE_URL, CLAVE_SECRETA_LOCAL, {
+  auth: { persistSession: false, autoRefreshToken: false },
+})
+
+let correctasPorEnunciado = null
+
+// Devuelve la letra correcta de la pregunta con ese enunciado.
+export async function correctaDe(enunciado) {
+  if (!correctasPorEnunciado) {
+    const { data, error } = await supabaseServicio.from('preguntas').select('enunciado, correcta, nivel')
+    if (error) throw new Error(error.message)
+    correctasPorEnunciado = new Map(data.map((p) => [p.enunciado, p.correcta]))
+  }
+  const letra = correctasPorEnunciado.get(enunciado)
+  if (!letra) throw new Error('No se encontró la pregunta: ' + enunciado)
+  return letra
+}
+
+export function olvidarCorrectas() {
+  correctasPorEnunciado = null
+}
+
+export async function tokenAdmin() {
+  return (await rpc('iniciar_sesion', { p_clave: 'ADMIN' })).token
+}
