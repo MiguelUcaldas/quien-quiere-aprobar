@@ -23,6 +23,12 @@ if (-not (Test-Path '.env.local')) {
   [System.IO.File]::WriteAllLines((Join-Path $carpeta '.env.local'), $lineas)
 }
 
+# Las pruebas del modo mesa necesitan la clave secreta LOCAL (nunca la de la nube)
+if (-not (Select-String -Path '.env.local' -Pattern '^SUPABASE_SECRET_KEY=' -Quiet)) {
+  $secreta = (wsl -d Ubuntu -- bash -lc "cd '$rutaWsl' && supabase status -o env" | Select-String '^SECRET_KEY=').ToString().Split('=',2)[1].Trim('"')
+  Add-Content -Path '.env.local' -Value "SUPABASE_SECRET_KEY=$secreta"
+}
+
 Write-Host ''
 Write-Host 'Abre estas direcciones:'
 Write-Host '  Ingreso (equipos y admin): http://localhost:5173/quien-quiere-aprobar/'

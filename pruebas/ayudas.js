@@ -60,20 +60,25 @@ export async function ingresarEquipos(equipos, ids = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 // ---- Modo mesa ----
 
-// Cliente con la clave secreta del Supabase LOCAL (SUPABASE_SECRET_KEY en .env.local,
-// la muestra `supabase status`; no lleva VITE_ y no llega al navegador). Solo las pruebas lo usan para saber cuál es la
-// respuesta correcta sin pasar por las funciones públicas.
-const CLAVE_SECRETA_LOCAL = process.env.SUPABASE_SECRET_KEY || env.SUPABASE_SECRET_KEY
-export const supabaseServicio = createClient(env.VITE_SUPABASE_URL, CLAVE_SECRETA_LOCAL, {
-  auth: { persistSession: false, autoRefreshToken: false },
-})
+// Cliente con la clave secreta del Supabase LOCAL. Va en .env.local como
+// SUPABASE_SECRET_KEY=... (la muestra `supabase status`; no lleva VITE_ y no llega al
+// navegador). Solo las pruebas la usan para saber cuál es la respuesta correcta.
+let clienteServicio = null
+export function supabaseServicio() {
+  if (!clienteServicio) {
+    const clave = process.env.SUPABASE_SECRET_KEY || env.SUPABASE_SECRET_KEY
+    if (!clave) throw new Error('Falta SUPABASE_SECRET_KEY en .env.local (cópiala de "supabase status").')
+    clienteServicio = createClient(env.VITE_SUPABASE_URL, clave, { auth: { persistSession: false, autoRefreshToken: false } })
+  }
+  return clienteServicio
+}
 
 let correctasPorEnunciado = null
 
 // Devuelve la letra correcta de la pregunta con ese enunciado.
 export async function correctaDe(enunciado) {
   if (!correctasPorEnunciado) {
-    const { data, error } = await supabaseServicio.from('preguntas').select('enunciado, correcta, nivel')
+    const { data, error } = await supabaseServicio().from('preguntas').select('enunciado, correcta, nivel')
     if (error) throw new Error(error.message)
     correctasPorEnunciado = new Map(data.map((p) => [p.enunciado, p.correcta]))
   }
